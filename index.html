@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PDR">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0f18">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>PDR — Planificateur de Révisions</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════ ROOT ═══════════════════════════ */
+:root {
+  --bg:         #0d0f18;
+  --bg2:        #0a0c14;
+  --surf:       #13162000;
+  --surf1:      #13162099;
+  --surf2:      #181c28;
+  --surf3:      #1e2233;
+  --border:     #252840;
+  --border2:    #2e3454;
+  --gold:       #c9a84c;
+  --gold-l:     #e4c97a;
+  --gold-d:     rgba(201,168,76,.15);
+  --gold-g:     rgba(201,168,76,.08);
+  --green:      #52b788;
+  --green-d:    rgba(82,183,136,.14);
+  --orange:     #e07b39;
+  --orange-d:   rgba(224,123,57,.14);
+  --blue:       #6b8fd4;
+  --blue-d:     rgba(107,143,212,.13);
+  --red:        #c0444a;
+  --text:       #eae6dc;
+  --text2:      #9099b8;
+  --text3:      #4a5068;
+  --fd:         'Playfair Display', serif;
+  --fu:         'Syne', sans-serif;
+  --fm:         'DM Mono', monospace;
+  --r:          14px;
+  --r2:         9px;
+  --safe-top:   env(safe-area-inset-top, 0px);
+  --safe-bot:   env(safe-area-inset-bottom, 0px);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { height:100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--fu);
+  height: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* ═══════════════ AMBIENT BACKGROUND ═══════════════ */
+.amb {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.amb-blob {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); opacity: .45;
+}
+.amb-blob:nth-child(1) {
+  width: 380px; height: 380px;
+  background: radial-gradient(circle, rgba(201,168,76,.12), transparent 70%);
+  top: -80px; right: -80px;
+  animation: blobF 14s ease-in-out infinite alternate;
+}
+.amb-blob:nth-child(2) {
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(107,143,212,.08), transparent 70%);
+  bottom: 60px; left: -60px;
+  animation: blobF 18s ease-in-out infinite alternate-reverse;
+}
+@keyframes blobF { from{transform:translate(0,0);} to{transform:translate(30px,20px);} }
+.grain {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ═══════════════ SPLASH ═══════════════ */
+#splash {
+  position: fixed; inset: 0; z-index: 1000;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity .6s ease, visibility .6s;
+}
+#splash.out { opacity: 0; visibility: hidden; }
+.sp-ring {
+  width: 110px; height: 110px; border-radius: 50%;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; margin-bottom: 28px;
+  animation: spIn 1s cubic-bezier(.16,1,.3,1) both;
+}
+.sp-ring::before {
+  content: ''; position: absolute; inset: -3px; border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--gold); border-right-color: var(--gold);
+  animation: spin 2.4s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.sp-letters {
+  font-family: var(--fd); font-size: 2.8rem; font-weight: 900;
+  color: var(--gold); letter-spacing: -.02em; line-height: 1;
+}
+.sp-name {
+  font-family: var(--fd); font-size: .95rem; font-weight: 700;
+  letter-spacing: .32em; text-transform: uppercase; color: var(--text2);
+  margin-bottom: 6px;
+  animation: spIn 1s .2s cubic-bezier(.16,1,.3,1) both;
+}
+.sp-sub {
+  font-family: var(--fm); font-size: .65rem;
+  letter-spacing: .18em; color: var(--text3); text-transform: uppercase;
+  animation: spIn 1s .35s cubic-bezier(.16,1,.3,1) both;
+}
+.sp-bar-wrap { width: 160px; margin-top: 44px; animation: spIn 1s .5s both; }
+.sp-track { height: 2px; background: var(--surf3); border-radius: 99px; overflow: hidden; }
+.sp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-l));
+  border-radius: 99px; animation: loadBar 2.2s ease forwards;
+}
+@keyframes loadBar { from{width:0%} to{width:100%} }
+.sp-loading { font-family: var(--fm); font-size: .62rem; color: var(--text3); letter-spacing: .14em; margin-top: 9px; text-align: center; }
+@keyframes spIn { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+/* ═══════════════ APP SHELL ═══════════════ */
+#app {
+  position: fixed; inset: 0; z-index: 1;
+  display: flex; flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bot);
+  opacity: 0; transition: opacity .5s .1s;
+}
+#app.on { opacity: 1; }
+
+/* ═══════════════ TOP BAR ═══════════════ */
+.topbar {
+  height: 56px; flex-shrink: 0;
+  background: rgba(10,12,20,.93);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 18px; gap: 0;
+  position: relative; z-index: 20;
+}
+.topbar::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,168,76,.35), transparent);
+}
+.tb-brand {
+  display: flex; align-items: center; gap: 9px; margin-right: auto;
+}
+.tb-badge {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: linear-gradient(135deg, #1e1a0a, #24200f);
+  border: 1px solid rgba(201,168,76,.35);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--fd); font-weight: 900; font-size: .95rem; color: var(--gold);
+}
+.tb-name {
+  font-family: var(--fd); font-weight: 700; font-size: .95rem; color: var(--text);
+}
+.tb-name span { color: var(--gold); }
+.tb-date {
+  font-family: var(--fm); font-size: .62rem; color: var(--text3);
+  letter-spacing: .1em; text-align: right; line-height: 1.4;
+}
+
+/* ═══════════════ BOTTOM NAV ═══════════════ */
+.botnav {
+  height: 60px; flex-shrink: 0;
+  background: rgba(10,12,20,.95);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 0 8px; position: relative; z-index: 20;
+}
+.botnav::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,168,76,.25), transparent);
+}
+.bn-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 4px;
+  background: none; border: none; cursor: pointer;
+  color: var(--text3); font-family: var(--fu); font-size: .6rem;
+  font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  transition: color .2s; border-radius: var(--r2);
+}
+.bn-item:active { background: var(--gold-d); }
+.bn-item.active { color: var(--gold); }
+.bn-icon { font-size: 1.3rem; line-height: 1; transition: transform .2s; }
+.bn-item.active .bn-icon { transform: translateY(-2px); }
+.bn-label { font-size: .55rem; }
+
+/* ═══════════════ PAGES ═══════════════ */
+.pages { flex: 1; overflow: hidden; position: relative; }
+.page {
+  position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  opacity: 0; pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity .28s ease, transform .28s ease;
+}
+.page.active { opacity: 1; pointer-events: all; transform: translateY(0); }
+/* Scrollbar */
+.page::-webkit-scrollbar { width: 3px; }
+.page::-webkit-scrollbar-track { background: transparent; }
+.page::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+/* ═══════════════ PAGE: ACCUEIL ═══════════════ */
+.p-home { padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 18px; }
+
+.hero-block { position: relative; }
+.hero-block h2 {
+  font-family: var(--fd); font-size: 2rem; font-weight: 900;
+  line-height: 1.1; letter-spacing: -.025em;
+}
+.hero-block h2 em { font-style: italic; color: var(--gold); }
+.hero-block p { font-size: .82rem; color: var(--text2); margin-top: 7px; line-height: 1.6; }
+
+.hero-btns { display: flex; gap: 8px; margin-top: 14px; }
+.btn-g {
+  background: linear-gradient(135deg, var(--gold), var(--gold-l));
+  color: #080600; border: none; border-radius: var(--r2);
+  padding: 11px 18px; font-family: var(--fu); font-weight: 700; font-size: .8rem;
+  letter-spacing: .04em; cursor: pointer; transition: opacity .2s, transform .15s;
+  flex: 1;
+}
+.btn-g:active { opacity: .85; transform: scale(.98); }
+.btn-s {
+  background: var(--surf2); color: var(--text2);
+  border: 1px solid var(--border2); border-radius: var(--r2);
+  padding: 11px 18px; font-family: var(--fu); font-weight: 600; font-size: .8rem;
+  letter-spacing: .03em; cursor: pointer; transition: all .2s;
+  flex: 1;
+}
+.btn-s:active { border-color: var(--gold); color: var(--text); transform: scale(.98); }
+
+.kpi-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.kpi-card {
+  background: var(--surf2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px 14px;
+  position: relative; overflow: hidden;
+  transition: transform .15s;
+}
+.kpi-card:active { transform: scale(.97); }
+.kpi-card::before { content: ''; position: absolute; top:0;left:0;right:0; height: 2px; }
+.kpi-card.kc-t::before { background: linear-gradient(90deg,var(--gold),var(--gold-l)); }
+.kpi-card.kc-d::before { background: var(--green); }
+.kpi-card.kc-p::before { background: var(--orange); }
+.kpi-card.kc-r::before { background: var(--blue); }
+.kc-icon { font-size: 1.1rem; margin-bottom: 7px; }
+.kc-num {
+  font-family: var(--fd); font-size: 2.2rem; font-weight: 900;
+  line-height: 1; color: var(--text);
+}
+.kpi-card.kc-t .kc-num { color: var(--gold); }
+.kpi-card.kc-d .kc-num { color: var(--green); }
+.kpi-card.kc-p .kc-num { color: var(--orange); }
+.kpi-card.kc-r .kc-num { color: var(--blue); }
+.kc-lbl { font-family: var(--fm); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text3); margin-top: 4px; }
+
+.prog-block {
+  background: var(--surf2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 18px 16px;
+}
+.pb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.pb-title { font-family: var(--fd); font-size: 1rem; font-weight: 700; }
+.pb-pct { font-family: var(--fm); font-size: 1.3rem; color: var(--gold); }
+.pb-track { height: 7px; background: var(--surf3); border-radius: 99px; overflow: hidden; position: relative; }
+.pb-done { position:absolute;left:0;top:0;bottom:0; background:var(--green); border-radius:99px; transition:width .9s cubic-bezier(.4,0,.2,1); }
+.pb-prog { position:absolute;top:0;bottom:0; background:var(--orange); border-radius:99px; transition:width .9s,left .9s cubic-bezier(.4,0,.2,1); }
+.pb-leg { display:flex; gap:14px; margin-top:10px; flex-wrap:wrap; }
+.pb-li { display:flex;align-items:center;gap:6px; font-size:.73rem; color:var(--text2); }
+.pb-dot { width:7px;height:7px;border-radius:50%; }
+
+.pj-block {
+  background: var(--surf2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 18px 16px;
+}
+.block-title {
+  font-family: var(--fd); font-size: 1rem; font-weight: 700;
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+}
+.block-title span { font-family: var(--fm); font-size: .65rem; color: var(--gold); letter-spacing: .1em; font-weight:400; }
+.pj-list { display: flex; flex-direction: column; gap: 7px; }
+.pj-item {
+  display: flex; align-items: center; gap: 11px;
+  background: var(--surf3); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 11px 13px;
+  transition: border-color .2s;
+}
+.pj-item:active { border-color: var(--gold); }
+.pj-n { font-family: var(--fm); font-size: .7rem; color: var(--gold); width: 22px; text-align:right; flex-shrink:0; }
+.pj-info { flex: 1; min-width: 0; }
+.pj-name { font-size: .84rem; font-weight: 600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pj-cat { font-family: var(--fm); font-size: .62rem; color: var(--text3); letter-spacing: .07em; }
+.pj-st {
+  font-family: var(--fm); font-size: .62rem; padding: 3px 8px;
+  border-radius: 99px; flex-shrink: 0; letter-spacing: .06em;
+}
+.st-prog { background: var(--orange-d); color: var(--orange); border:1px solid rgba(224,123,57,.3); }
+.st-todo { background: var(--blue-d); color: var(--blue); border:1px solid rgba(107,143,212,.25); }
+.st-done { background: var(--green-d); color: var(--green); border:1px solid rgba(82,183,136,.3); }
+
+/* ═══════════════ PAGE: RÉVISIONS ═══════════════ */
+.p-rev { display: flex; flex-direction: column; height: 100%; }
+
+.rev-head {
+  padding: 14px 16px 0;
+  background: rgba(10,12,20,.9);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  position: sticky; top: 0; z-index: 5; flex-shrink: 0;
+}
+.rev-head-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.rev-head h2 { font-family: var(--fd); font-size: 1.4rem; font-weight: 700; }
+.btn-add-fab {
+  background: linear-gradient(135deg, var(--gold), var(--gold-l));
+  color: #080600; border: none; border-radius: 10px;
+  padding: 9px 16px; font-family: var(--fu); font-weight: 700; font-size: .8rem;
+  cursor: pointer; display: flex; align-items: center; gap: 5px;
+  letter-spacing: .04em; transition: transform .15s;
+}
+.btn-add-fab:active { transform: scale(.95); }
+.rev-search {
+  width: 100%; background: var(--surf2); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 10px 14px;
+  color: var(--text); font-family: var(--fu); font-size: .85rem;
+  outline: none; margin-bottom: 12px; transition: border-color .2s;
+}
+.rev-search:focus { border-color: var(--gold); }
+.ftabs { display: flex; gap: 5px; padding-bottom: 14px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.ftabs::-webkit-scrollbar { display:none; }
+.ftab {
+  flex-shrink: 0; padding: 7px 14px; border-radius: var(--r2);
+  background: none; border: 1px solid transparent; cursor: pointer;
+  font-family: var(--fu); font-size: .75rem; font-weight: 600; letter-spacing: .04em;
+  color: var(--text2); transition: all .2s;
+  display: flex; align-items: center; gap: 6px;
+}
+.ftab:active { transform: scale(.96); }
+.ftab.active { color: var(--gold); background: var(--gold-d); border-color: rgba(201,168,76,.25); }
+.ftdot { width: 6px; height: 6px; border-radius: 50%; }
+
+.rev-content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 14px 20px; }
+.rev-content::-webkit-scrollbar { display:none; }
+.mat-list { display: flex; flex-direction: column; gap: 10px; }
+.mat-card {
+  background: var(--surf2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 15px;
+  position: relative; overflow: hidden;
+  transition: transform .15s, box-shadow .2s;
+  animation: fadeUp .3s ease both;
+}
+.mat-card:active { transform: scale(.99); }
+.mat-card::before { content:''; position:absolute; top:0;left:0; bottom:0; width:3px; border-radius:var(--r) 0 0 var(--r); }
+.mat-card.s-done::before { background: var(--green); }
+.mat-card.s-progress::before { background: var(--orange); }
+.mat-card.s-todo::before { background: var(--blue); }
+.mc-row1 { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:5px; }
+.mc-name { font-family: var(--fd); font-size: 1rem; font-weight: 700; line-height: 1.3; flex:1; }
+.mc-badge {
+  font-family: var(--fm); font-size: .6rem; letter-spacing: .07em;
+  padding: 3px 8px; border-radius: 99px; flex-shrink:0;
+}
+.bd { background:var(--green-d); color:var(--green); border:1px solid rgba(82,183,136,.3); }
+.bp { background:var(--orange-d); color:var(--orange); border:1px solid rgba(224,123,57,.3); }
+.bt { background:var(--blue-d); color:var(--blue); border:1px solid rgba(107,143,212,.25); }
+.mc-cat { font-family:var(--fm); font-size:.62rem; color:var(--gold); letter-spacing:.09em; text-transform:uppercase; margin-bottom:6px; }
+.mc-notes { font-size:.78rem; color:var(--text2); line-height:1.55; margin-bottom:10px; }
+.mc-prog { height:2px; background:var(--surf3); border-radius:99px; overflow:hidden; margin-bottom:10px; }
+.mc-pfill { height:100%; border-radius:99px; transition:width .5s; }
+.mc-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.mc-date { font-family:var(--fm); font-size:.6rem; color:var(--text3); }
+.mc-acts { display:flex; gap:6px; }
+.mc-sel {
+  background:var(--surf3); border:1px solid var(--border);
+  border-radius:6px; padding:6px 8px; color:var(--text);
+  font-family:var(--fu); font-size:.72rem; cursor:pointer; outline:none;
+}
+.mc-del {
+  background:var(--surf3); border:1px solid var(--border);
+  border-radius:6px; padding:6px 9px; cursor:pointer;
+  font-size:.72rem; color:var(--text2); font-family:var(--fu);
+  transition:all .15s;
+}
+.mc-del:active { border-color:var(--red); color:var(--red); }
+
+/* empty */
+.empty { text-align:center; padding:60px 20px; }
+.empty-ico { font-size:2.8rem; margin-bottom:12px; opacity:.25; }
+.empty p { color:var(--text3); font-size:.82rem; }
+
+/* ═══════════════ PAGE: PLANNING ═══════════════ */
+.p-plan { padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 18px; }
+.p-plan h2 { font-family:var(--fd); font-size:1.5rem; font-weight:900; }
+.p-plan .sub { font-family:var(--fm); font-size:.65rem; color:var(--text3); letter-spacing:.1em; }
+.week-scroll {
+  display: flex; gap: 8px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.week-scroll::-webkit-scrollbar { display:none; }
+.day-col {
+  flex-shrink:0; width: 110px;
+  background: var(--surf2); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden;
+}
+.day-col.today { border-color: rgba(201,168,76,.4); }
+.day-head {
+  padding: 10px 10px 8px; border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.day-col.today .day-head { background: var(--gold-d); }
+.day-dname { font-family:var(--fm); font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; color:var(--text3); }
+.day-dnum { font-family:var(--fd); font-size:1.4rem; font-weight:700; color:var(--text); line-height:1; }
+.day-col.today .day-dnum { color:var(--gold); }
+.day-tasks { padding:7px; display:flex; flex-direction:column; gap:4px; }
+.day-task {
+  font-size:.67rem; padding:5px 7px; border-radius:6px;
+  line-height:1.3; cursor:default;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.dt-done { background:var(--green-d); color:var(--green); border:1px solid rgba(82,183,136,.2); }
+.dt-prog { background:var(--orange-d); color:var(--orange); border:1px solid rgba(224,123,57,.2); }
+.dt-todo { background:var(--blue-d); color:var(--blue); border:1px solid rgba(107,143,212,.15); }
+.day-btn {
+  width:calc(100% - 14px); margin:0 7px 7px;
+  background:none; border:1px dashed var(--border2);
+  border-radius:6px; color:var(--text3); font-size:.68rem;
+  cursor:pointer; font-family:var(--fu); transition:all .2s; padding:5px;
+  text-align:center;
+}
+.day-btn:active { border-color:var(--gold); color:var(--gold); }
+
+.prio-block {
+  background: var(--surf2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 18px 16px;
+}
+.prio-list { display:flex; flex-direction:column; gap:6px; }
+.prio-item {
+  display:flex; align-items:center; gap:12px;
+  background: var(--surf3); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 11px 13px;
+  transition: border-color .2s, transform .15s;
+}
+.prio-item:active { border-color:var(--gold); transform:translateX(4px); }
+.prio-n { font-family:var(--fm); font-size:.72rem; color:var(--gold); width:24px; text-align:right; flex-shrink:0; }
+.prio-info { flex:1; min-width:0; }
+.prio-name { font-size:.84rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prio-cat { font-family:var(--fm); font-size:.62rem; color:var(--text3); letter-spacing:.07em; }
+.prio-st {
+  font-family:var(--fm); font-size:.6rem; padding:3px 8px;
+  border-radius:99px; flex-shrink:0; letter-spacing:.06em;
+}
+
+/* ═══════════════ PAGE: STATS ═══════════════ */
+.p-stats { padding: 20px 16px 24px; display:flex; flex-direction:column; gap:18px; }
+.p-stats h2 { font-family:var(--fd); font-size:1.5rem; font-weight:900; }
+.stat-block {
+  background: var(--surf2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 18px 16px;
+}
+.stat-block h4 { font-family:var(--fd); font-size:.95rem; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+.bc-row { display:flex; align-items:center; gap:9px; margin-bottom:9px; }
+.bc-lbl { font-size:.73rem; color:var(--text2); width:155px; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bc-track { flex:1; height:5px; background:var(--surf3); border-radius:99px; overflow:hidden; }
+.bc-fill { height:100%; border-radius:99px; transition:width 1s ease; }
+.bc-val { font-family:var(--fm); font-size:.62rem; color:var(--text3); width:28px; text-align:right; }
+.donut-wrap { display:flex; align-items:center; justify-content:center; gap:24px; flex-wrap:wrap; }
+.donut-svg { width:120px; height:120px; flex-shrink:0; }
+.donut-leg { display:flex; flex-direction:column; gap:9px; }
+.dl-item { display:flex; align-items:center; gap:9px; font-size:.78rem; }
+.dl-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.dl-val { font-family:var(--fm); font-size:.7rem; color:var(--text3); margin-left:auto; padding-left:14px; }
+
+/* ═══════════════ ADD MODAL ═══════════════ */
+.modal-ov {
+  position:fixed; inset:0; z-index:200;
+  background:rgba(8,10,16,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .25s;
+}
+.modal-ov.open { opacity:1; pointer-events:all; }
+.modal-sheet {
+  background:var(--surf2); border:1px solid var(--border2);
+  border-radius:20px 20px 0 0; padding:24px 20px;
+  width:100%; max-width:500px;
+  transform:translateY(30px); transition:transform .3s cubic-bezier(.16,1,.3,1);
+  padding-bottom:calc(20px + var(--safe-bot));
+}
+.modal-ov.open .modal-sheet { transform:translateY(0); }
+.modal-handle {
+  width:36px; height:4px; background:var(--border2); border-radius:99px;
+  margin:0 auto 20px;
+}
+.modal-sheet h3 { font-family:var(--fd); font-size:1.1rem; font-weight:700; margin-bottom:16px; }
+.mform { display:flex; flex-direction:column; gap:10px; }
+.mform input,.mform select,.mform textarea {
+  background:var(--surf3); border:1px solid var(--border);
+  border-radius:var(--r2); padding:12px 14px;
+  color:var(--text); font-family:var(--fu); font-size:.88rem;
+  outline:none; transition:border-color .2s; width:100%;
+}
+.mform input:focus,.mform select:focus,.mform textarea:focus { border-color:var(--gold); }
+.mform select option { background:var(--surf2); }
+.mform textarea { resize:vertical; min-height:70px; line-height:1.55; }
+.mform-btns { display:flex; gap:10px; margin-top:4px; }
+.mform-btns button { flex:1; padding:12px; border-radius:var(--r2); font-family:var(--fu); font-weight:700; font-size:.85rem; cursor:pointer; letter-spacing:.04em; border:none; }
+.mform-cancel { background:var(--surf3); color:var(--text2); border:1px solid var(--border) !important; }
+.mform-cancel:active { opacity:.8; }
+.mform-confirm { background:linear-gradient(135deg,var(--gold),var(--gold-l)); color:#080600; }
+.mform-confirm:active { opacity:.85; transform:scale(.98); }
+
+/* day modal */
+.dmodal-sheet { background:var(--surf2); border:1px solid var(--border2); border-radius:20px 20px 0 0; padding:24px 20px; width:100%; max-width:500px; transform:translateY(30px); transition:transform .3s cubic-bezier(.16,1,.3,1); padding-bottom:calc(20px + var(--safe-bot)); }
+.modal-ov.open .dmodal-sheet { transform:translateY(0); }
+
+/* toast */
+.toast {
+  position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+  background:var(--surf2); border:1px solid var(--gold);
+  border-radius:99px; padding:11px 20px;
+  font-size:.82rem; color:var(--text); white-space:nowrap;
+  box-shadow:0 8px 28px rgba(0,0,0,.5); z-index:9999;
+  animation:toastIn .3s ease;pointer-events:none;
+  font-family:var(--fu);
+}
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(10px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+/* install banner */
+.install-banner {
+  position:fixed; bottom:70px; left:12px; right:12px; z-index:100;
+  background:var(--surf2); border:1px solid rgba(201,168,76,.4);
+  border-radius:var(--r); padding:14px 16px;
+  display:flex; align-items:center; gap:12px;
+  box-shadow:0 8px 28px rgba(0,0,0,.5);
+  animation:spIn .4s ease;
+}
+.ib-text { flex:1; font-size:.8rem; color:var(--text2); line-height:1.4; }
+.ib-text strong { color:var(--text); display:block; margin-bottom:2px; font-size:.85rem; }
+.ib-btns { display:flex; flex-direction:column; gap:6px; }
+.ib-install { background:linear-gradient(135deg,var(--gold),var(--gold-l)); color:#080600; border:none; border-radius:7px; padding:8px 14px; font-family:var(--fu); font-weight:700; font-size:.75rem; cursor:pointer; letter-spacing:.04em; }
+.ib-dismiss { background:none; border:none; color:var(--text3); font-size:.7rem; cursor:pointer; font-family:var(--fu); text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="amb"><div class="amb-blob"></div><div class="amb-blob"></div></div>
+<div class="grain"></div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="sp-ring"><div class="sp-letters">PDR</div></div>
+  <div class="sp-name">Planificateur de Révisions</div>
+  <div class="sp-sub">Application Juridique · Côte d'Ivoire</div>
+  <div class="sp-bar-wrap">
+    <div class="sp-track"><div class="sp-fill"></div></div>
+    <div class="sp-loading">Chargement…</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-brand">
+      <div class="tb-badge">P</div>
+      <div class="tb-name">PD<span>R</span></div>
+    </div>
+    <div class="tb-date" id="tb-date"></div>
+  </div>
+
+  <!-- PAGES -->
+  <div class="pages">
+
+    <!-- HOME -->
+    <div class="page active" id="pg-home">
+      <div class="p-home">
+        <div class="hero-block">
+          <h2>Bienvenue sur <em>PDR</em></h2>
+          <p>Suivez vos révisions juridiques, organisez votre programme hebdomadaire et maximisez vos chances de réussite.</p>
+          <div class="hero-btns">
+            <button class="btn-g" onclick="nav('rev')">Mes matières</button>
+            <button class="btn-s" onclick="nav('plan')">Planning</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="h-kpi"></div>
+        <div class="prog-block">
+          <div class="pb-head">
+            <div class="pb-title">Progression globale</div>
+            <div class="pb-pct" id="h-pct">0%</div>
+          </div>
+          <div class="pb-track">
+            <div class="pb-done" id="h-bar-d" style="width:0%"></div>
+            <div class="pb-prog" id="h-bar-p" style="left:0%;width:0%"></div>
+          </div>
+          <div class="pb-leg">
+            <div class="pb-li"><div class="pb-dot" style="background:var(--green)"></div>Révisées</div>
+            <div class="pb-li"><div class="pb-dot" style="background:var(--orange)"></div>En cours</div>
+            <div class="pb-li"><div class="pb-dot" style="background:var(--blue)"></div>À réviser</div>
+          </div>
+        </div>
+        <div class="pj-block">
+          <div class="block-title">Priorités du jour <span>— Programme</span></div>
+          <div class="pj-list" id="h-pj"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RÉVISIONS -->
+    <div class="page" id="pg-rev">
+      <div class="p-rev">
+        <div class="rev-head">
+          <div class="rev-head-top">
+            <h2>Mes Matières</h2>
+            <button class="btn-add-fab" onclick="openAddModal()">＋ Ajouter</button>
+          </div>
+          <input class="rev-search" type="text" id="rev-srch" placeholder="Rechercher une matière…" oninput="renderRev()">
+          <div class="ftabs">
+            <button class="ftab active" onclick="setF('all',this)"><span class="ftdot" style="background:var(--gold)"></span>Toutes</button>
+            <button class="ftab" onclick="setF('progress',this)"><span class="ftdot" style="background:var(--orange)"></span>En cours</button>
+            <button class="ftab" onclick="setF('done',this)"><span class="ftdot" style="background:var(--green)"></span>Révisées</button>
+            <button class="ftab" onclick="setF('todo',this)"><span class="ftdot" style="background:var(--blue)"></span>À réviser</button>
+          </div>
+        </div>
+        <div class="rev-content">
+          <div class="mat-list" id="mat-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLANNING -->
+    <div class="page" id="pg-plan">
+      <div class="p-plan">
+        <div>
+          <h2>Planning hebdomadaire</h2>
+          <div class="sub" id="plan-sub"></div>
+        </div>
+        <div class="week-scroll" id="week-scroll"></div>
+        <div class="prio-block">
+          <div class="block-title">Ordre de révision <span>— Toutes les matières</span></div>
+          <div class="prio-list" id="prio-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="page" id="pg-stats">
+      <div class="p-stats">
+        <h2>Statistiques</h2>
+        <div class="stat-block">
+          <h4>📊 Avancement par catégorie</h4>
+          <div id="st-cat"></div>
+        </div>
+        <div class="stat-block">
+          <h4>🎯 Répartition des statuts</h4>
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 100 100" id="donut"></svg>
+            <div class="donut-leg" id="donut-leg"></div>
+          </div>
+        </div>
+        <div class="stat-block">
+          <h4>📋 Programme complet</h4>
+          <div class="prio-list" id="st-full"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- BOTTOM NAV -->
+  <div class="botnav">
+    <button class="bn-item active" id="bn-home" onclick="nav('home')">
+      <span class="bn-icon">⌂</span><span class="bn-label">Accueil</span>
+    </button>
+    <button class="bn-item" id="bn-rev" onclick="nav('rev')">
+      <span class="bn-icon">📚</span><span class="bn-label">Révisions</span>
+    </button>
+    <button class="bn-item" id="bn-plan" onclick="nav('plan')">
+      <span class="bn-icon">📅</span><span class="bn-label">Planning</span>
+    </button>
+    <button class="bn-item" id="bn-stats" onclick="nav('stats')">
+      <span class="bn-icon">📊</span><span class="bn-label">Stats</span>
+    </button>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-ov" id="add-modal-ov" onclick="handleOvClick(event,'add-modal-ov')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3>Nouvelle matière</h3>
+    <div class="mform">
+      <input type="text" id="m-name" placeholder="Nom de la matière…" maxlength="80">
+      <select id="m-cat">
+        <option value="">— Catégorie —</option>
+        <option>Droit Privé</option>
+        <option>Droit Public</option>
+        <option>Droit Social</option>
+        <option>Droit des Affaires</option>
+        <option>Procédure</option>
+        <option>Organisation Judiciaire</option>
+        <option>Droit International</option>
+        <option>Fiscalité</option>
+        <option>Sciences Juridiques</option>
+        <option>Autre</option>
+      </select>
+      <select id="m-status">
+        <option value="todo">À réviser</option>
+        <option value="progress">En cours</option>
+        <option value="done">Révisée ✓</option>
+      </select>
+      <textarea id="m-notes" placeholder="Notes (optionnel)…"></textarea>
+      <div class="mform-btns">
+        <button class="mform-cancel" onclick="closeModal('add-modal-ov')">Annuler</button>
+        <button class="mform-confirm" onclick="addMatiere()">Ajouter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY MODAL -->
+<div class="modal-ov" id="day-modal-ov" onclick="handleOvClick(event,'day-modal-ov')">
+  <div class="dmodal-sheet">
+    <div class="modal-handle"></div>
+    <h3 id="day-modal-title">Ajouter au jour</h3>
+    <div class="mform">
+      <select id="day-modal-sel"></select>
+      <div class="mform-btns">
+        <button class="mform-cancel" onclick="closeModal('day-modal-ov')">Annuler</button>
+        <button class="mform-confirm" onclick="confirmDayModal()">Ajouter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INSTALL BANNER (shown when PWA installable) -->
+<div class="install-banner" id="install-banner" style="display:none">
+  <div class="ib-text">
+    <strong>Installer PDR</strong>
+    Ajoutez l'application sur votre écran d'accueil pour l'utiliser hors ligne.
+  </div>
+  <div class="ib-btns">
+    <button class="ib-install" id="ib-install-btn">Installer</button>
+    <button class="ib-dismiss" onclick="document.getElementById('install-banner').style.display='none'">Plus tard</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA
+══════════════════════════════════════════ */
+const SK = 'pdr_data_v3';
+const WK = 'pdr_week_v3';
+
+/* ✅ Nouvelles matières uniquement */
+const DEFAULT = [
+  {id:1,  name:'Droit des sûretés',                cat:'Droit Privé',        status:'todo', notes:'', date:today()},
+  {id:2,  name:'Droit des sociétés commerciales',   cat:'Droit des Affaires', status:'todo', notes:'', date:today()},
+  {id:3,  name:'Droit des biens',                   cat:'Droit Privé',        status:'todo', notes:'', date:today()},
+  {id:4,  name:'Droit judiciaire privé',             cat:'Procédure',          status:'todo', notes:'', date:today()},
+  {id:5,  name:'Extinction des obligations',         cat:'Droit Privé',        status:'todo', notes:'', date:today()},
+  {id:6,  name:'Droit fiscal',                       cat:'Fiscalité',          status:'todo', notes:'', date:today()},
+  {id:7,  name:'Anthropologie juridique',            cat:'Sciences Juridiques',status:'todo', notes:'', date:today()},
+  {id:8,  name:'Droit de la fonction publique',      cat:'Droit Public',       status:'todo', notes:'', date:today()},
+  {id:9,  name:'Droit international humanitaire',    cat:'Droit International',status:'todo', notes:'', date:today()},
+  {id:10, name:'Droit des transports',               cat:'Droit des Affaires', status:'todo', notes:'', date:today()},
+  {id:11, name:'Droit international privé',          cat:'Droit International',status:'todo', notes:'', date:today()},
+];
+
+let data = [], nextId = 100, weekPlan = {}, revF = 'all', modalDay = null;
+
+function today(){ return new Date().toISOString().slice(0,10); }
+
+function load(){
+  try{
+    const r=localStorage.getItem(SK);
+    if(r){const s=JSON.parse(r);data=s.data;nextId=s.nextId||100;}
+    else{data=DEFAULT.map(m=>({...m}));}
+    const w=localStorage.getItem(WK);
+    if(w){weekPlan=JSON.parse(w);}
+    else{autoWeekPlan();}
+  }catch(e){data=DEFAULT.map(m=>({...m}));autoWeekPlan();}
+}
+function save(){
+  localStorage.setItem(SK,JSON.stringify({data,nextId}));
+  localStorage.setItem(WK,JSON.stringify(weekPlan));
+}
+function autoWeekPlan(){
+  weekPlan={};
+  const days=getWeekDays();
+  const items=data.filter(m=>m.status!=='done');
+  days.forEach((d,i)=>{
+    weekPlan[d.key]=[];
+    // distribute: 1-2 per day
+    [items[i], items[i+7]].forEach(m=>{if(m)weekPlan[d.key].push(m.id);});
+  });
+}
+
+/* ══════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════ */
+const PAGES = ['home','rev','plan','stats'];
+function nav(p){
+  PAGES.forEach(n=>{
+    document.getElementById('pg-'+n).classList.toggle('active', n===p);
+    document.getElementById('bn-'+n).classList.toggle('active', n===p);
+  });
+  if(p==='home')  renderHome();
+  if(p==='rev')   renderRev();
+  if(p==='plan')  renderPlan();
+  if(p==='stats') renderStats();
+}
+
+/* ══════════════════════════════════════════
+   HOME
+══════════════════════════════════════════ */
+function renderHome(){
+  const t=data.length, d=data.filter(m=>m.status==='done').length;
+  const p=data.filter(m=>m.status==='progress').length, r=data.filter(m=>m.status==='todo').length;
+  document.getElementById('h-kpi').innerHTML=`
+    <div class="kpi-card kc-t"><div class="kc-icon">📚</div><div class="kc-num">${t}</div><div class="kc-lbl">Total</div></div>
+    <div class="kpi-card kc-d"><div class="kc-icon">✅</div><div class="kc-num">${d}</div><div class="kc-lbl">Révisées</div></div>
+    <div class="kpi-card kc-p"><div class="kc-icon">🔄</div><div class="kc-num">${p}</div><div class="kc-lbl">En cours</div></div>
+    <div class="kpi-card kc-r"><div class="kc-icon">⏳</div><div class="kc-num">${r}</div><div class="kc-lbl">À réviser</div></div>
+  `;
+  const pd=t?Math.round(d/t*100):0, pp=t?Math.round(p/t*100):0;
+  document.getElementById('h-pct').textContent=pd+'%';
+  document.getElementById('h-bar-d').style.width=pd+'%';
+  document.getElementById('h-bar-p').style.cssText=`left:${pd}%;width:${pp}%`;
+  const pri=[...data.filter(m=>m.status==='progress'),...data.filter(m=>m.status==='todo')].slice(0,6);
+  document.getElementById('h-pj').innerHTML=pri.length
+    ?pri.map((m,i)=>`
+      <div class="pj-item">
+        <span class="pj-n">${String(i+1).padStart(2,'0')}</span>
+        <div class="pj-info"><div class="pj-name">${H(m.name)}</div><div class="pj-cat">${H(m.cat||'')}</div></div>
+        <span class="pj-st ${m.status==='progress'?'st-prog':'st-todo'}">${m.status==='progress'?'En cours':'À faire'}</span>
+      </div>`).join('')
+    :'<div style="color:var(--text3);font-size:.8rem;text-align:center;padding:18px">🎉 Toutes les matières sont révisées !</div>';
+}
+
+/* ══════════════════════════════════════════
+   RÉVISIONS
+══════════════════════════════════════════ */
+const BL={done:'bd',progress:'bp',todo:'bt'};
+const BT={done:'Révisée ✓',progress:'En cours',todo:'À réviser'};
+const PC={done:100,progress:55,todo:0};
+const PFC={done:'var(--green)',progress:'var(--orange)',todo:'var(--blue)'};
+
+function setF(f,btn){
+  revF=f;
+  document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRev();
+}
+function getFilt(){
+  const q=(document.getElementById('rev-srch')||{value:''}).value.toLowerCase();
+  return data.filter(m=>{
+    const mf=revF==='all'||m.status===revF;
+    const ms=!q||m.name.toLowerCase().includes(q)||(m.cat||'').toLowerCase().includes(q);
+    return mf&&ms;
+  });
+}
+function renderRev(){
+  const list=getFilt();
+  const c=document.getElementById('mat-list');
+  if(!list.length){
+    c.innerHTML=`<div class="empty"><div class="empty-ico">📖</div><p>Aucune matière dans cette catégorie.</p></div>`;return;
+  }
+  c.innerHTML=list.map((m,i)=>`
+    <div class="mat-card s-${m.status}" style="animation-delay:${i*.04}s">
+      <div class="mc-row1">
+        <div class="mc-name">${H(m.name)}</div>
+        <span class="mc-badge ${BL[m.status]}">${BT[m.status]}</span>
+      </div>
+      ${m.cat?`<div class="mc-cat">${H(m.cat)}</div>`:''}
+      ${m.notes?`<div class="mc-notes">${H(m.notes)}</div>`:''}
+      <div class="mc-prog"><div class="mc-pfill" style="width:${PC[m.status]}%;background:${PFC[m.status]}"></div></div>
+      <div class="mc-foot">
+        <span class="mc-date">${m.date||''}</span>
+        <div class="mc-acts">
+          <select class="mc-sel" onchange="chStatus(${m.id},this.value)">
+            <option value="todo" ${m.status==='todo'?'selected':''}>À réviser</option>
+            <option value="progress" ${m.status==='progress'?'selected':''}>En cours</option>
+            <option value="done" ${m.status==='done'?'selected':''}>Révisée ✓</option>
+          </select>
+          <button class="mc-del" onclick="delMat(${m.id})">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function chStatus(id,s){
+  const m=data.find(x=>x.id===id);if(m){m.status=s;save();renderRev();renderHome();}
+}
+function delMat(id){
+  if(!confirm('Supprimer cette matière ?'))return;
+  data=data.filter(x=>x.id!==id);
+  Object.keys(weekPlan).forEach(k=>{weekPlan[k]=weekPlan[k].filter(x=>x!==id);});
+  save();renderRev();renderHome();toast('🗑 Matière supprimée.');
+}
+function addMatiere(){
+  const name=document.getElementById('m-name').value.trim();
+  if(!name){toast('⚠️ Entrez le nom de la matière.');return;}
+  data.push({id:nextId++,name,cat:document.getElementById('m-cat').value,
+    status:document.getElementById('m-status').value,
+    notes:document.getElementById('m-notes').value.trim(),date:today()});
+  document.getElementById('m-name').value='';
+  document.getElementById('m-notes').value='';
+  closeModal('add-modal-ov');
+  save();renderRev();renderHome();toast('✅ Matière ajoutée !');
+}
+
+/* ══════════════════════════════════════════
+   PLANNING
+══════════════════════════════════════════ */
+function getWeekDays(){
+  const now=new Date(), day=now.getDay();
+  const mon=new Date(now);mon.setDate(now.getDate()-((day===0?7:day)-1));
+  const nm=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  return Array.from({length:7},(_, i)=>{
+    const d=new Date(mon);d.setDate(mon.getDate()+i);
+    const key=d.toISOString().slice(0,10);
+    return{key,num:d.getDate(),name:nm[i],isToday:key===today()};
+  });
+}
+function renderPlan(){
+  const days=getWeekDays();
+  document.getElementById('plan-sub').textContent=
+    `Semaine du ${days[0].num} au ${days[6].num} — ${new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}`;
+  document.getElementById('week-scroll').innerHTML=days.map(d=>`
+    <div class="day-col ${d.isToday?'today':''}">
+      <div class="day-head">
+        <div class="day-dname">${d.name}</div>
+        <div class="day-dnum">${d.num}</div>
+      </div>
+      <div class="day-tasks">
+        ${(weekPlan[d.key]||[]).map(id=>{
+          const m=data.find(x=>x.id===id);
+          return m?`<div class="day-task dt-${m.status}" title="${H(m.name)}">${H(m.name.length>16?m.name.slice(0,15)+'…':m.name)}</div>`:'';
+        }).join('')}
+      </div>
+      <button class="day-btn" onclick="openDayModal('${d.key}')">＋</button>
+    </div>`).join('');
+  const ordered=[...data.filter(m=>m.status==='progress'),...data.filter(m=>m.status==='todo'),...data.filter(m=>m.status==='done')];
+  document.getElementById('prio-list').innerHTML=ordered.map((m,i)=>`
+    <div class="prio-item">
+      <span class="prio-n">${String(i+1).padStart(2,'0')}</span>
+      <div class="prio-info"><div class="prio-name">${H(m.name)}</div><div class="prio-cat">${H(m.cat||'')}</div></div>
+      <span class="prio-st ${m.status==='progress'?'st-prog':m.status==='done'?'st-done':'st-todo'}">
+        ${m.status==='progress'?'En cours':m.status==='done'?'Révisée':'À faire'}
+      </span>
+    </div>`).join('');
+}
+function openDayModal(key){
+  modalDay=key;
+  const ex=weekPlan[key]||[];
+  document.getElementById('day-modal-sel').innerHTML=data.map(m=>
+    `<option value="${m.id}" ${ex.includes(m.id)?'disabled':''}>
+      ${ex.includes(m.id)?'✓ ':''}${H(m.name)}
+    </option>`).join('');
+  const d=days_cache?days_cache.find(x=>x.key===key):null;
+  document.getElementById('day-modal-title').textContent=
+    'Ajouter au '+new Date(key+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  openModal('day-modal-ov');
+}
+let days_cache=null;
+function confirmDayModal(){
+  if(!modalDay)return;
+  const id=parseInt(document.getElementById('day-modal-sel').value);
+  if(!weekPlan[modalDay])weekPlan[modalDay]=[];
+  if(!weekPlan[modalDay].includes(id)){weekPlan[modalDay].push(id);save();renderPlan();}
+  closeModal('day-modal-ov');toast('📅 Ajouté au planning !');
+}
+
+/* ══════════════════════════════════════════
+   STATS
+══════════════════════════════════════════ */
+function renderStats(){
+  const cats={};
+  data.forEach(m=>{
+    const c=m.cat||'Autre';
+    if(!cats[c])cats[c]={t:0,d:0};
+    cats[c].t++;if(m.status==='done')cats[c].d++;
+  });
+  document.getElementById('st-cat').innerHTML=Object.entries(cats).map(([c,v])=>{
+    const pct=v.t?Math.round(v.d/v.t*100):0;
+    const col=pct===100?'var(--green)':pct>0?'var(--orange)':'var(--blue)';
+    return`<div class="bc-row"><div class="bc-lbl">${H(c)}</div><div class="bc-track"><div class="bc-fill" style="width:${pct}%;background:${col}"></div></div><div class="bc-val">${pct}%</div></div>`;
+  }).join('');
+  const done=data.filter(m=>m.status==='done').length;
+  const prog=data.filter(m=>m.status==='progress').length;
+  const todo=data.filter(m=>m.status==='todo').length;
+  const tot=data.length||1;
+  const segs=[{v:done,c:'#52b788',l:'Révisées'},{v:prog,c:'#e07b39',l:'En cours'},{v:todo,c:'#6b8fd4',l:'À réviser'}];
+  let off=0;
+  document.getElementById('donut').innerHTML=`
+    <circle cx="50" cy="50" r="15.915" fill="none" stroke="#1e2233" stroke-width="8"/>
+    ${segs.map(s=>{const pct=s.v/tot,dash=pct*100,gap=100-dash;
+      const el=`<circle cx="50" cy="50" r="15.915" fill="none" stroke="${s.c}" stroke-width="8"
+        stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${-off}" stroke-linecap="round"
+        transform="rotate(-90 50 50)"/>`;off+=dash;return el;}).join('')}
+    <text x="50" y="54" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="700" fill="#c9a84c">${Math.round(done/tot*100)}%</text>`;
+  document.getElementById('donut-leg').innerHTML=segs.map(s=>`
+    <div class="dl-item"><div class="dl-dot" style="background:${s.c}"></div><span style="color:var(--text2)">${s.l}</span><span class="dl-val">${s.v}</span></div>`).join('');
+  const ord=[...data.filter(m=>m.status==='progress'),...data.filter(m=>m.status==='todo'),...data.filter(m=>m.status==='done')];
+  document.getElementById('st-full').innerHTML=ord.map((m,i)=>`
+    <div class="prio-item">
+      <span class="prio-n">${String(i+1).padStart(2,'0')}</span>
+      <div class="prio-info"><div class="prio-name">${H(m.name)}</div><div class="prio-cat">${H(m.cat||'')}</div></div>
+      <span class="prio-st ${m.status==='progress'?'st-prog':m.status==='done'?'st-done':'st-todo'}">
+        ${m.status==='progress'?'🔄':m.status==='done'?'✅':'⏳'} ${m.status==='progress'?'En cours':m.status==='done'?'Révisée':'À faire'}
+      </span>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════
+   MODAL HELPERS
+══════════════════════════════════════════ */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function handleOvClick(e,id){if(e.target===document.getElementById(id))closeModal(id);}
+function openAddModal(){openModal('add-modal-ov');}
+
+/* ══════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════ */
+function H(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2500);
+}
+function setDate(){
+  const d=new Date();
+  const day=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+  const yr=d.getFullYear();
+  document.getElementById('tb-date').innerHTML=day+'<br>'+yr;
+}
+
+/* ══════════════════════════════════════════
+   SERVICE WORKER + PWA INSTALL
+══════════════════════════════════════════ */
+let deferredPrompt=null;
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').then(r=>console.log('SW OK',r)).catch(e=>console.log('SW err',e));
+}
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-banner').style.display='flex';
+});
+document.getElementById('ib-install-btn').addEventListener('click',()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{
+    deferredPrompt=null;
+    document.getElementById('install-banner').style.display='none';
+  });
+});
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('install-banner').style.display='none';
+  toast('🎉 PDR installée avec succès !');
+});
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+load();
+setDate();
+const keyframesStyle=document.createElement('style');
+keyframesStyle.textContent='@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}';
+document.head.appendChild(keyframesStyle);
+
+setTimeout(()=>{
+  document.getElementById('splash').classList.add('out');
+  document.getElementById('app').classList.add('on');
+  renderHome();
+  renderRev();
+}, 2500);
+</script>
+</body>
+</html>
